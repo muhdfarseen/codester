@@ -1,0 +1,40 @@
+/* SettingsModal Styles */
+
+.settings-modal {
+  max-width: 560px;
+}
+
+.settings-section {
+  margin-bottom: var(--space-6);
+}
+
+.settings-section:last-child {
+  margin-bottom: 0;
+}
+
+.settings-section-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.settings-section-desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
+}
+
+.key-input-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.key-input-row .input {
+  flex: 1;
+  font-family: var(--font-mono);
+}
+
+.key-input-row .btn-icon {
+  flex-shrink: 0;
+}

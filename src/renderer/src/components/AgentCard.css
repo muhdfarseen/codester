@@ -1,0 +1,120 @@
+/* AgentCard — Clean VS Code style */
+
+.agent-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--transition-fast);
+}
+
+.agent-card:hover {
+  border-color: var(--border-secondary);
+}
+
+.agent-card.active {
+  border-color: var(--accent-primary);
+}
+
+.agent-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.agent-card-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+/* Toggle Switch */
+.status-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.toggle-track {
+  width: 32px;
+  height: 16px;
+  background: var(--bg-surface);
+  border-radius: 8px;
+  position: relative;
+  transition: background var(--transition-base);
+}
+
+.status-toggle.on .toggle-track {
+  background: var(--accent-primary);
+}
+
+.toggle-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--text-primary);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform var(--transition-base);
+}
+
+.status-toggle.on .toggle-thumb {
+  transform: translateX(16px);
+  background: white;
+}
+
+.agent-card-body {
+  flex: 1;
+}
+
+.agent-card-name {
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--text-bright);
+  margin-bottom: 2px;
+}
+
+.agent-card-description {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.agent-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.agent-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-primary);
+}
+
+.agent-card-model {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.agent-card-actions {
+  display: flex;
+  gap: 2px;
+}
