@@ -79,7 +79,20 @@
   background: var(--bg-active);
 }
 
-/* Settings */
+/* Settings & Panel Toggles */
+.panel-toggles {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.titlebar-separator {
+  width: 1px;
+  height: 16px;
+  background: var(--border-primary);
+  margin: 0 4px;
+}
+
 .titlebar-action {
   display: flex;
   align-items: center;
@@ -97,6 +110,10 @@
 .titlebar-action:hover {
   background: var(--bg-hover);
   color: var(--text-primary);
+}
+
+.titlebar-action.active {
+  color: var(--accent-primary);
 }
 
 /* Window Controls */

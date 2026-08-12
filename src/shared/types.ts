@@ -17,7 +17,7 @@ export interface Agent {
   updatedAt: number
 }
 
-export type ModelProvider = 'kimi-k2' | 'glm' | 'openrouter' | 'groq' | 'gemini' | 'nvidia' | 'auto'
+export type ModelProvider = 'glm' | 'groq' | 'gemini' | 'gemini-2.5-pro' | 'gemini-3.1-flash-lite' | 'gemini-3.5-flash' | 'gemini-3-flash-preview' | 'nvidia-glm' | 'nvidia-minimax' | 'nvidia-nemotron' | 'nvidia-deepseek-flash' | 'nvidia-deepseek-pro' | 'nvidia-qwen' | 'auto'
 
 export interface AgentTemplate {
   name: string
@@ -30,6 +30,12 @@ export interface AgentTemplate {
 
 // ── Chat Types ───────────────────────────────────────────────────
 
+export interface AgentAction {
+  id: string
+  action: string
+  status: 'running' | 'completed' | 'error'
+}
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant' | 'system'
@@ -39,10 +45,12 @@ export interface ChatMessage {
   model?: string
   timestamp: number
   isStreaming?: boolean
+  agentActions?: AgentAction[]
+  images?: string[]
 }
 
 export interface ChatRequest {
-  messages: Array<{ role: string; content: string }>
+  messages: Array<{ role: string; content: string; images?: string[] }>
   model: ModelProvider
   systemPrompt?: string
   workspacePath?: string | null
@@ -58,6 +66,14 @@ export interface TreeNode {
   isExpanded?: boolean
 }
 
+export type FileEventAction = 'add' | 'unlink' | 'change' | 'addDir' | 'unlinkDir'
+
+export interface FileEventPayload {
+  action: FileEventAction
+  path: string
+}
+
+
 export interface OpenFile {
   path: string
   name: string
@@ -69,9 +85,6 @@ export interface OpenFile {
 // ── Settings Types ───────────────────────────────────────────────
 
 export interface AppSettings {
-  kimiApiKey: string
-  glmApiKey: string
-  openrouterApiKey: string
   groqApiKey: string
   geminiApiKey: string
   nvidiaApiKey: string
@@ -100,6 +113,8 @@ export const IPC_CHANNELS = {
   AI_CHAT_STREAM_END: 'ai:chatStreamEnd',
   AI_CHAT_STREAM_ERROR: 'ai:chatStreamError',
   AI_CHAT_ACTION: 'ai:chatAction',
+  AI_PROPOSE_CHANGE: 'ai:proposeChange',
+  AI_CHAT_CANCEL: 'ai:chatCancel',
 
   // Agents
   AGENTS_LIST: 'agents:list',
@@ -110,6 +125,23 @@ export const IPC_CHANNELS = {
   // Settings
   SETTINGS_GET: 'settings:get',
   SETTINGS_SAVE: 'settings:save',
+
+  // File System Events
+  FS_FILE_CHANGED: 'fs:fileChanged',
+  FS_FILE_EVENT: 'fs:fileEvent',
+  FS_WATCH: 'fs:watch',
+  FS_UNWATCH: 'fs:unwatch',
+
+  // AI
+  AI_COMMAND_OUTPUT: 'ai:commandOutput',
+
+  // Terminal
+  TERMINAL_CREATE: 'terminal:create',
+  TERMINAL_DATA: 'terminal:data',
+  TERMINAL_RESIZE: 'terminal:resize',
+  TERMINAL_INPUT: 'terminal:input',
+  TERMINAL_EXIT: 'terminal:exit',
+  TERMINAL_KILL: 'terminal:kill',
 
   // App
   APP_MINIMIZE: 'app:minimize',

@@ -124,11 +124,17 @@ export default function AgentEditor({ agent, onSave, onClose }: AgentEditorProps
                 id="agent-model-select"
               >
                 <option value="auto">Auto</option>
-                <option value="openrouter">OpenRouter</option>
-                <option value="nvidia">NVIDIA (Kimi K2.5)</option>
                 <option value="groq">Groq</option>
-                <option value="gemini">Gemini</option>
-                <option value="kimi-k2">Kimi K2</option>
+                <option value="gemini-2.5-pro">Gemini (2.5 Pro)</option>
+                <option value="gemini-3.1-flash-lite">Gemini (3.1 Flash Lite)</option>
+                <option value="gemini-3.5-flash">Gemini (3.5 Flash)</option>
+                <option value="gemini-3-flash-preview">Gemini (3 Flash Preview)</option>
+                <option value="nvidia-glm">NVIDIA (GLM 5.2)</option>
+                <option value="nvidia-minimax">NVIDIA (MiniMax M3)</option>
+                <option value="nvidia-nemotron">NVIDIA (Nemotron 3 Ultra 550B)</option>
+                <option value="nvidia-deepseek-flash">NVIDIA (DeepSeek V4 Flash)</option>
+                <option value="nvidia-deepseek-pro">NVIDIA (DeepSeek V4 Pro)</option>
+                <option value="nvidia-qwen">NVIDIA (Qwen 3.5 122B)</option>
                 <option value="glm">GLM</option>
               </select>
             </div>

@@ -11,7 +11,7 @@ import './SettingsModal.css'
 export default function SettingsModal(): JSX.Element {
   const { setShowSettings } = useAppStore()
   const [settings, setSettings] = useState<AppSettings>({
-    kimiApiKey: '', glmApiKey: '', openrouterApiKey: '', groqApiKey: '', geminiApiKey: '', defaultModel: 'auto', theme: 'dark', fontSize: 14
+    glmApiKey: '', groqApiKey: '', geminiApiKey: '', nvidiaApiKey: '', defaultModel: 'gemini-3.1-flash-lite', theme: 'dark', fontSize: 14
   })
   const [saved, setSaved] = useState(false)
   const [showKey, setShowKey] = useState<Record<string, boolean>>({})
@@ -49,27 +49,7 @@ export default function SettingsModal(): JSX.Element {
               These providers offer highly capable free models suitable for coding tasks.
             </p>
 
-            <div className="editor-field">
-              <label className="editor-label">
-                OpenRouter API Key
-                <span className="label-hint" style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: '8px', fontWeight: 'normal' }}>
-                  (Get from <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}>openrouter.ai/keys</a>)
-                </span>
-              </label>
-              <div className="key-input-row">
-                <input
-                  className="input"
-                  type={showKey['openrouter'] ? 'text' : 'password'}
-                  value={settings.openrouterApiKey}
-                  onChange={(e) => setSettings({ ...settings, openrouterApiKey: e.target.value })}
-                  placeholder="sk-or-v1-..."
-                />
-                <button className="btn btn-ghost btn-icon" onClick={() => toggleKey('openrouter')}>
-                  {showKey['openrouter'] ? <IconEyeOff size={14} /> : <IconEye size={14} />}
-                </button>
-              </div>
-              {settings.openrouterApiKey && <span className="badge badge-success" style={{ marginTop: 4 }}>Configured</span>}
-            </div>
+
 
             <div className="editor-field">
               <label className="editor-label">
@@ -97,7 +77,7 @@ export default function SettingsModal(): JSX.Element {
               <label className="editor-label">
                 NVIDIA API Key
                 <span className="label-hint" style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: '8px', fontWeight: 'normal' }}>
-                  (Get from <a href="https://build.nvidia.com/moonshotai/kimi-k2-5" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}>build.nvidia.com</a>)
+                  (Get from <a href="https://build.nvidia.com/nvidia-oss/llama-3-3-70b-instruct" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}>build.nvidia.com</a>)
                 </span>
               </label>
               <div className="key-input-row">
@@ -139,45 +119,6 @@ export default function SettingsModal(): JSX.Element {
           </div>
 
           <div className="settings-section">
-            <h3 className="settings-section-title">Paid Providers API Keys</h3>
-            <div className="editor-field">
-              <label className="editor-label">Kimi K2 API Key</label>
-              <div className="key-input-row">
-                <input
-                  className="input"
-                  type={showKey['kimi'] ? 'text' : 'password'}
-                  value={settings.kimiApiKey}
-                  onChange={(e) => setSettings({ ...settings, kimiApiKey: e.target.value })}
-                  placeholder="sk-..."
-                />
-                <button className="btn btn-ghost btn-icon" onClick={() => toggleKey('kimi')}>
-                  {showKey['kimi'] ? <IconEyeOff size={14} /> : <IconEye size={14} />}
-                </button>
-              </div>
-            </div>
-            <div className="editor-field">
-              <label className="editor-label">
-                GLM API Key
-                <span className="label-hint" style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: '8px', fontWeight: 'normal' }}>
-                  (Get from <a href="https://z.ai/manage-apikey/apikey-list" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-primary)', textDecoration: 'none' }}>z.ai/manage-apikey</a>)
-                </span>
-              </label>
-              <div className="key-input-row">
-                <input
-                  className="input"
-                  type={showKey['glm'] ? 'text' : 'password'}
-                  value={settings.glmApiKey}
-                  onChange={(e) => setSettings({ ...settings, glmApiKey: e.target.value })}
-                  placeholder="Enter your GLM API key"
-                />
-                <button className="btn btn-ghost btn-icon" onClick={() => toggleKey('glm')}>
-                  {showKey['glm'] ? <IconEyeOff size={14} /> : <IconEye size={14} />}
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="settings-section">
             <h3 className="settings-section-title">Preferences</h3>
             <div className="editor-two-col">
               <div className="editor-field">
@@ -188,12 +129,17 @@ export default function SettingsModal(): JSX.Element {
                   onChange={(e) => setSettings({ ...settings, defaultModel: e.target.value as ModelProvider })}
                 >
                   <option value="auto">Auto (Prefer Free)</option>
-                  <option value="openrouter">OpenRouter (Llama 3.3 70B)</option>
-                  <option value="nvidia">NVIDIA (Kimi K2.5)</option>
+                  <option value="nvidia-glm">NVIDIA (GLM 5.2)</option>
+                  <option value="nvidia-minimax">NVIDIA (MiniMax M3)</option>
+                  <option value="nvidia-nemotron">NVIDIA (Nemotron 3 Ultra 550B)</option>
+                  <option value="nvidia-deepseek-flash">NVIDIA (DeepSeek V4 Flash)</option>
+                  <option value="nvidia-deepseek-pro">NVIDIA (DeepSeek V4 Pro)</option>
+                  <option value="nvidia-qwen">NVIDIA (Qwen 3.5 122B)</option>
                   <option value="groq">Groq (Llama 3.3 70B)</option>
-                  <option value="gemini">Gemini (2.0 Flash)</option>
-                  <option value="kimi-k2">Kimi K2</option>
-                  <option value="glm">GLM</option>
+                  <option value="gemini-2.5-pro">Gemini (2.5 Pro)</option>
+                  <option value="gemini-3.1-flash-lite">Gemini (3.1 Flash Lite)</option>
+                  <option value="gemini-3.5-flash">Gemini (3.5 Flash)</option>
+                  <option value="gemini-3-flash-preview">Gemini (3 Flash Preview)</option>
                 </select>
               </div>
               <div className="editor-field">

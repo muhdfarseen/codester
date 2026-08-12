@@ -43,12 +43,19 @@ export default function AgentCard({ agent, onEdit, onDelete, onToggleActive }: A
 
       <div className="agent-card-footer">
         <span className="agent-card-model">
-          {agent.model === 'kimi-k2' ? 'Kimi K2' : 
-           agent.model === 'glm' ? 'GLM' : 
-           agent.model === 'openrouter' ? 'OpenRouter' :
-           agent.model === 'nvidia' ? 'NVIDIA' :
+
+          {agent.model === 'glm' ? 'GLM' : 
            agent.model === 'groq' ? 'Groq' :
-           agent.model === 'gemini' ? 'Gemini' : 'Auto'}
+           agent.model === 'gemini-2.5-pro' ? 'Gemini 2.5 Pro' :
+           agent.model === 'gemini-3.1-flash-lite' ? 'Gemini 3.1 Flash Lite' : 
+           agent.model === 'gemini-3.5-flash' ? 'Gemini 3.5 Flash' : 
+           agent.model === 'gemini-3-flash-preview' ? 'Gemini 3 Flash Preview' : 
+           agent.model === 'nvidia-glm' ? 'NVIDIA GLM 5.2' :
+           agent.model === 'nvidia-minimax' ? 'NVIDIA MiniMax M3' :
+           agent.model === 'nvidia-nemotron' ? 'NVIDIA Nemotron 3' :
+           agent.model === 'nvidia-deepseek-flash' ? 'NVIDIA DeepSeek V4 Flash' :
+           agent.model === 'nvidia-deepseek-pro' ? 'NVIDIA DeepSeek V4 Pro' :
+           agent.model === 'nvidia-qwen' ? 'NVIDIA Qwen 3.5' : 'Auto'}
         </span>
         <div className="agent-card-actions">
           <button className="btn btn-ghost btn-sm" onClick={() => onEdit(agent)}>

@@ -5,29 +5,45 @@
 
 import { ipcMain, dialog, BrowserWindow } from 'electron'
 import * as fs from 'fs/promises'
+import * as fsSync from 'fs'
 import * as path from 'path'
+import * as chokidar from 'chokidar'
 import { IPC_CHANNELS, TreeNode } from '../../shared/types'
 
-const IGNORED_DIRS = new Set([
-  'node_modules',
+// ── File System Watcher ─────────────────────────────────────────
+let activeWatcher: chokidar.FSWatcher | null = null
+
+const WATCH_IGNORED = new Set([
+  'node_modules', '.git', '.next', 'dist', 'build', 'out',
+  '.cache', '.turbo', 'coverage', '__pycache__'
+])
+
+function shouldIgnoreWatchPath(filePath: string): boolean {
+  const parts = filePath.split(path.sep)
+  return parts.some(part => WATCH_IGNORED.has(part))
+}
+
+// Directories that are shown in the tree but NOT pre-loaded (lazy-load on expand)
+const LAZY_LOAD_DIRS = new Set([
+  
   '.git',
   '.next',
-  '.vscode',
   'dist',
   'build',
   'out',
   '.cache',
   '.turbo',
   'coverage',
-  '__pycache__'
+  '__pycache__',
+  '.vscode'
 ])
 
 function getLanguageFromExtension(ext: string): string {
   const map: Record<string, string> = {
     '.ts': 'typescript',
-    '.tsx': 'typescriptreact',
+    '.tsx': 'typescript',
     '.js': 'javascript',
-    '.jsx': 'javascriptreact',
+    '.jsx': 'javascript',
     '.json': 'json',
     '.html': 'html',
     '.css': 'css',
@@ -69,9 +85,6 @@ async function readDirectoryTree(dirPath: string, depth = 0): Promise<TreeNode[]
     })
 
     for (const entry of sorted) {
-      if (entry.name.startsWith('.') && entry.name !== '.env') continue
-      if (IGNORED_DIRS.has(entry.name)) continue
-
       const fullPath = path.join(dirPath, entry.name)
       const node: TreeNode = {
         name: entry.name,
@@ -80,10 +93,15 @@ async function readDirectoryTree(dirPath: string, depth = 0): Promise<TreeNode[]
         isExpanded: false
       }
 
-      if (entry.isDirectory() && depth < 1) {
-        node.children = await readDirectoryTree(fullPath, depth + 1)
-      } else if (entry.isDirectory()) {
-        node.children = []
+      if (entry.isDirectory()) {
+        if (LAZY_LOAD_DIRS.has(entry.name)) {
+          // Show in tree but don't pre-load children (load on click)
+          node.children = []
+        } else if (depth < 1) {
+          node.children = await readDirectoryTree(fullPath, depth + 1)
+        } else {
+          node.children = []
+        }
       }
 
       nodes.push(node)
@@ -202,5 +220,59 @@ export function registerFileSystemHandlers(): void {
     }
 
     return { success: true, data: result.filePaths[0] }
+  })
+
+  // ── Native File Watcher ──────────────────────────────────────
+  // Watches a directory recursively using fs.watch and sends
+  // debounced change events to the renderer. Detects changes from
+  // ANY source: OS file explorer, external terminals, git, etc.
+
+  ipcMain.handle(IPC_CHANNELS.FS_WATCH, async (_event, dirPath: string) => {
+    try {
+      // Stop any existing watcher
+      if (activeWatcher) {
+        await activeWatcher.close()
+        activeWatcher = null
+      }
+
+      const win = BrowserWindow.getAllWindows()[0]
+      if (!win) return { success: false, error: 'No window' }
+
+      activeWatcher = chokidar.watch(dirPath, {
+        ignored: (testPath: string) => shouldIgnoreWatchPath(testPath),
+        persistent: true,
+        ignoreInitial: true, // Don't emit 'add' for existing files on startup
+        awaitWriteFinish: {
+          stabilityThreshold: 100,
+          pollInterval: 100
+        }
+      })
+
+      const emitEvent = (action: string, filePath: string) => {
+        if (!win.isDestroyed()) {
+          win.webContents.send(IPC_CHANNELS.FS_FILE_EVENT, { action, path: filePath })
+        }
+      }
+
+      activeWatcher
+        .on('add', path => emitEvent('add', path))
+        .on('unlink', path => emitEvent('unlink', path))
+        .on('change', path => emitEvent('change', path))
+        .on('addDir', path => emitEvent('addDir', path))
+        .on('unlinkDir', path => emitEvent('unlinkDir', path))
+        .on('error', error => console.error(`Watcher error: ${error}`))
+
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: String(error) }
+    }
+  })
+
+  ipcMain.handle(IPC_CHANNELS.FS_UNWATCH, async () => {
+    if (activeWatcher) {
+      await activeWatcher.close()
+      activeWatcher = null
+    }
+    return { success: true }
   })
 }

@@ -1,0 +1,131 @@
+/* TerminalPanel — VS Code style integrated terminal using xterm.js */
+
+.terminal-panel {
+  display: flex;
+  flex-direction: column;
+  background: #1e1e1e;
+  border-top: 1px solid var(--border-primary);
+  flex-shrink: 0;
+  min-height: 120px;
+  max-height: 600px;
+  position: relative;
+  overflow: hidden;
+}
+
+.terminal-panel.resizing {
+  user-select: none;
+}
+
+/* Resize Handle */
+.terminal-resize-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  cursor: ns-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background var(--transition-fast);
+}
+
+.terminal-resize-handle:hover,
+.terminal-panel.resizing .terminal-resize-handle {
+  background: var(--accent-primary);
+}
+
+/* Header */
+.terminal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  height: 35px;
+  background: #181818;
+  border-bottom: 1px solid #2b2b2b;
+  flex-shrink: 0;
+}
+
+.terminal-tabs {
+  display: flex;
+  align-items: center;
+}
+
+.terminal-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #cccccc;
+  cursor: pointer;
+  height: 35px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.terminal-tab.active {
+  color: #ffffff;
+  border-bottom-color: var(--accent-primary);
+  background: #1e1e1e;
+}
+
+.terminal-tab-icon {
+  font-size: 10px;
+  color: var(--accent-primary);
+}
+
+.terminal-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.terminal-actions .btn-icon {
+  width: 26px;
+  height: 26px;
+  color: #858585;
+  border-radius: 4px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.1s ease, background 0.1s ease;
+}
+
+.terminal-actions .btn-icon:hover {
+  color: #ffffff;
+  background: #2a2a2a;
+}
+
+/* Terminal Body Wrapper */
+.terminal-body-wrapper {
+  flex: 1;
+  background: #1e1e1e;
+  padding: 8px 12px;
+  overflow: hidden;
+  position: relative;
+}
+
+.terminal-xterm-container {
+  width: 100%;
+  height: 100%;
+}
+
+/* Customize xterm viewport style to match VS Code */
+.xterm {
+  padding: 0;
+}
+
+.xterm .xterm-viewport {
+  background-color: #1e1e1e !important;
+}
+
+.xterm-screen {
+  font-family: Consolas, "Courier New", monospace !important;
+}

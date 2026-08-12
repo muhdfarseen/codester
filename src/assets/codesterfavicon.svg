@@ -1,0 +1,26 @@
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="48" height="48" rx="10" fill="url(#paint0_linear_96_22)"/>
+<g filter="url(#filter0_d_96_22)">
+<path d="M40.3161 37.6158H25.3079C17.9582 37.6158 12 31.6577 12 24.3079C12 16.9582 17.9582 11 25.3079 11H40.3161" stroke="url(#paint1_linear_96_22)" stroke-width="7" stroke-linecap="round" shape-rendering="crispEdges"/>
+</g>
+<defs>
+<filter id="filter0_d_96_22" x="0.5" y="3.5" width="43.3164" height="41.6162" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="-4"/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_96_22"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_96_22" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_96_22" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2BDB5C"/>
+<stop offset="1" stop-color="#1EC04B"/>
+</linearGradient>
+<linearGradient id="paint1_linear_96_22" x1="17.0006" y1="25.6146" x2="40" y2="25.6146" gradientUnits="userSpaceOnUse">
+<stop stop-color="white"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

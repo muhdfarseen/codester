@@ -11,9 +11,10 @@ import { IPC_CHANNELS, AppSettings } from '../../shared/types'
 const SETTINGS_PATH = path.join(app.getPath('userData'), 'settings.json')
 
 const DEFAULT_SETTINGS: AppSettings = {
-  kimiApiKey: '',
-  glmApiKey: '',
-  defaultModel: 'kimi-k2',
+  groqApiKey: '',
+  geminiApiKey: '',
+  nvidiaApiKey: '',
+  defaultModel: 'gemini-3.1-flash-lite',
   theme: 'dark',
   fontSize: 14,
   lastProjectPath: undefined
@@ -28,7 +29,7 @@ export function getSettings(): AppSettings {
     if (fs.existsSync(SETTINGS_PATH)) {
       const content = fs.readFileSync(SETTINGS_PATH, 'utf-8')
       cachedSettings = { ...DEFAULT_SETTINGS, ...JSON.parse(content) }
-      return cachedSettings
+      return cachedSettings!
     }
   } catch {
     // Fall through to defaults

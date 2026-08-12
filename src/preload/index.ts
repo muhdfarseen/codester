@@ -24,17 +24,37 @@ const fsAPI = {
   renameItem: (oldPath: string, newPath: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.FS_RENAME_ITEM, oldPath, newPath),
   openProjectDialog: () =>
-    ipcRenderer.invoke(IPC_CHANNELS.FS_OPEN_PROJECT)
+    ipcRenderer.invoke(IPC_CHANNELS.FS_OPEN_PROJECT),
+  onFileChanged: (callback: (path: string) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, path: string): void => {
+      callback(path)
+    }
+    ipcRenderer.on(IPC_CHANNELS.FS_FILE_CHANGED, handler)
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.FS_FILE_CHANGED, handler)
+  },
+  onFileEvent: (callback: (payload: { action: string, path: string }) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, payload: { action: string, path: string }): void => {
+      callback(payload)
+    }
+    ipcRenderer.on(IPC_CHANNELS.FS_FILE_EVENT, handler)
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.FS_FILE_EVENT, handler)
+  },
+  watchDirectory: (dirPath: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FS_WATCH, dirPath),
+  unwatchDirectory: () =>
+    ipcRenderer.invoke(IPC_CHANNELS.FS_UNWATCH)
 }
 
 // AI API
 const aiAPI = {
   chat: (
-    messages: Array<{ role: string; content: string }>,
+    messages: Array<{ role: string; content: string; images?: string[] }>,
     model: ModelProvider,
     systemPrompt?: string,
     workspacePath?: string | null
   ) => ipcRenderer.invoke(IPC_CHANNELS.AI_CHAT, messages, model, systemPrompt, workspacePath),
+
+  cancelChat: () => ipcRenderer.invoke(IPC_CHANNELS.AI_CHAT_CANCEL),
 
   onAction: (callback: (action: string) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, action: string): void => {
@@ -66,6 +86,22 @@ const aiAPI = {
     }
     ipcRenderer.on(IPC_CHANNELS.AI_CHAT_STREAM_ERROR, handler)
     return () => ipcRenderer.removeListener(IPC_CHANNELS.AI_CHAT_STREAM_ERROR, handler)
+  },
+
+  onCommandOutput: (callback: (output: string) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, output: string): void => {
+      callback(output)
+    }
+    ipcRenderer.on(IPC_CHANNELS.AI_COMMAND_OUTPUT, handler)
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.AI_COMMAND_OUTPUT, handler)
+  },
+
+  onProposeChange: (callback: (filepath: string, content: string) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, data: { filepath: string; content: string }): void => {
+      callback(data.filepath, data.content)
+    }
+    ipcRenderer.on(IPC_CHANNELS.AI_PROPOSE_CHANGE, handler)
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.AI_PROPOSE_CHANGE, handler)
   }
 }
 
@@ -81,6 +117,32 @@ const agentsAPI = {
 const settingsAPI = {
   get: () => ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_GET),
   save: (settings: AppSettings) => ipcRenderer.invoke(IPC_CHANNELS.SETTINGS_SAVE, settings)
+}
+
+// Terminal API
+const terminalAPI = {
+  create: (cwd?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_CREATE, cwd),
+  write: (id: string, data: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_INPUT, id, data),
+  resize: (id: string, cols: number, rows: number) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_RESIZE, id, cols, rows),
+  kill: (id: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TERMINAL_KILL, id),
+  onData: (callback: (id: string, data: string) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, id: string, data: string): void => {
+      callback(id, data)
+    }
+    ipcRenderer.on(IPC_CHANNELS.TERMINAL_DATA, handler)
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_DATA, handler)
+  },
+  onExit: (callback: (id: string, code: number) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, id: string, code: number): void => {
+      callback(id, code)
+    }
+    ipcRenderer.on(IPC_CHANNELS.TERMINAL_EXIT, handler)
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.TERMINAL_EXIT, handler)
+  }
 }
 
 // App API
@@ -99,6 +161,7 @@ if (process.contextIsolated) {
       ai: aiAPI,
       agents: agentsAPI,
       settings: settingsAPI,
+      terminal: terminalAPI,
       app: appAPI
     })
   } catch (error) {
@@ -106,5 +169,5 @@ if (process.contextIsolated) {
   }
 } else {
   // @ts-ignore
-  window.codesterAPI = { fs: fsAPI, ai: aiAPI, agents: agentsAPI, settings: settingsAPI, app: appAPI }
+  window.codesterAPI = { fs: fsAPI, ai: aiAPI, agents: agentsAPI, settings: settingsAPI, terminal: terminalAPI, app: appAPI }
 }

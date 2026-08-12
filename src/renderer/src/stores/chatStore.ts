@@ -13,7 +13,8 @@ interface ChatState {
   selectedModel: ModelProvider
   error: string | null
 
-  sendMessage: (content: string, agentId?: string, agentName?: string, systemPrompt?: string) => Promise<void>
+  sendMessage: (content: string, agentId?: string, agentName?: string, systemPrompt?: string, workspacePath?: string | null, images?: string[]) => Promise<void>
+  cancelResponse: () => Promise<void>
   setSelectedModel: (model: ModelProvider) => void
   clearChat: () => void
   clearError: () => void
@@ -23,10 +24,10 @@ export const useChatStore = create<ChatState>((set, get) => ({
   messages: [],
   isStreaming: false,
   streamingContent: '',
-  selectedModel: 'kimi-k2',
+  selectedModel: 'gemini-3.1-flash-lite',
   error: null,
 
-  sendMessage: async (content: string, agentId?: string, agentName?: string, systemPrompt?: string, workspacePath?: string | null) => {
+  sendMessage: async (content: string, agentId?: string, agentName?: string, systemPrompt?: string, workspacePath?: string | null, images?: string[]) => {
     const { messages, selectedModel } = get()
 
     // Add user message
@@ -36,7 +37,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       content,
       agentId,
       agentName,
-      timestamp: Date.now()
+      timestamp: Date.now(),
+      images
     }
 
     const assistantMessage: ChatMessage = {
@@ -47,7 +49,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
       agentName,
       model: selectedModel,
       timestamp: Date.now(),
-      isStreaming: true
+      isStreaming: true,
+      agentActions: []
     }
 
     set({
@@ -74,15 +77,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
     
     const cleanupAction = window.codesterAPI.ai.onAction((action: string) => {
       set((state) => {
-        const actionText = `\n> ⚙️ **Agent Action:** ${action}\n\n`
-        const newContent = state.streamingContent + actionText
         return {
-          streamingContent: newContent,
-          messages: state.messages.map((m) =>
-            m.id === assistantMessage.id
-              ? { ...m, content: newContent }
-              : m
-          )
+          messages: state.messages.map((m) => {
+            if (m.id === assistantMessage.id) {
+              const newAction = { id: uuidv4(), action, status: 'completed' as const }
+              return { ...m, agentActions: [...(m.agentActions || []), newAction] }
+            }
+            return m
+          })
         }
       })
     })
@@ -121,8 +123,8 @@ export const useChatStore = create<ChatState>((set, get) => ({
     // Build conversation history for API
     const apiMessages = messages
       .filter((m) => m.role !== 'system')
-      .map((m) => ({ role: m.role, content: m.content }))
-    apiMessages.push({ role: 'user', content })
+      .map((m) => ({ role: m.role, content: m.content, images: m.images }))
+    apiMessages.push({ role: 'user', content, images })
 
     try {
       const result = await window.codesterAPI.ai.chat(apiMessages, selectedModel, systemPrompt, workspacePath)
@@ -152,5 +154,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
   setSelectedModel: (model) => set({ selectedModel: model }),
   clearChat: () => set({ messages: [], streamingContent: '', error: null }),
-  clearError: () => set({ error: null })
+  clearError: () => set({ error: null }),
+  cancelResponse: async () => {
+    try {
+      await window.codesterAPI.ai.cancelChat()
+      set({ isStreaming: false })
+    } catch (e) {
+      console.error('Failed to cancel chat response:', e)
+    }
+  }
 }))
